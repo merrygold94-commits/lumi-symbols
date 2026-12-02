@@ -1,12 +1,9 @@
 {
-  "identifier": "quick_symbol_bar",
-  "id": "quick_symbol_bar",
-  "name": "Quick Symbol Bar",
-  "display_name": "Quick Symbol Bar",
   "version": "1.0.0",
-  "description": "Add quick symbol buttons to chat input",
+  "name": "Quick Symbol Bar",
+  "identifier": "quick_symbol_bar",
   "author": "User",
-  "main": "index.js",
-  "js": "index.js",
-  "entry": "index.js"
+  "description": "Add quick symbol buttons to chat input",
+  "permissions": [],
+  "entry_frontend": "index.js"
 }
