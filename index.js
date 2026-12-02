@@ -64,6 +64,17 @@ export function setup(ctx) {
     return null;
   }
 
+  function insertIntoToolbar(toolbar, bar) {
+    const nonBarChildren = Array.from(toolbar.children).filter(
+      (el) => el.id !== BAR_ID
+    );
+    if (nonBarChildren.length >= 2) {
+      toolbar.insertBefore(bar, nonBarChildren[1]);
+    } else {
+      toolbar.appendChild(bar);
+    }
+  }
+
   function mountBar() {
     const inputEl = getInputBox();
     const existing = document.getElementById(BAR_ID);
@@ -78,7 +89,7 @@ export function setup(ctx) {
     if (existing) {
       existing.style.display = 'inline-flex';
       if (toolbar && existing.parentElement !== toolbar) {
-        toolbar.appendChild(existing);
+        insertIntoToolbar(toolbar, existing);
       }
       return;
     }
@@ -91,14 +102,13 @@ export function setup(ctx) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '4px',
-        marginLeft: 'auto',
-        paddingLeft: '6px',
+        margin: '0 4px',
         flexShrink: '0'
       });
     } else {
       Object.assign(bar.style, {
         position: 'fixed',
-        right: '16px',
+        left: '48px',
         bottom: '64px',
         display: 'inline-flex',
         gap: '4px',
@@ -114,9 +124,9 @@ export function setup(ctx) {
       btn.type = 'button';
       btn.textContent = label;
       Object.assign(btn.style, {
-        minWidth: '30px',
+        minWidth: '28px',
         height: '26px',
-        padding: '0 7px',
+        padding: '0 6px',
         borderRadius: '6px',
         border: '1px solid rgba(255, 255, 255, 0.14)',
         background: 'rgba(255, 255, 255, 0.08)',
@@ -142,7 +152,7 @@ export function setup(ctx) {
     });
 
     if (toolbar) {
-      toolbar.appendChild(bar);
+      insertIntoToolbar(toolbar, bar);
     } else {
       document.body.appendChild(bar);
     }
