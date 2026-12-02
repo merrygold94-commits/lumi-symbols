@@ -1,4 +1,4 @@
-(function () {
+export function setup(ctx) {
   const BAR_ID = 'lumi-quick-symbol-bar';
 
   function getInputBox() {
@@ -114,5 +114,11 @@
     document.body.appendChild(bar);
   }
 
-  setInterval(mountBar, 600);
-})();
+  const timer = setInterval(mountBar, 600);
+  mountBar();
+
+  return () => {
+    clearInterval(timer);
+    document.getElementById(BAR_ID)?.remove();
+  };
+}
