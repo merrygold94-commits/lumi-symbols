@@ -1,9 +1,12 @@
 {
+  "identifier": "quick_symbol_bar",
   "id": "quick_symbol_bar",
   "name": "Quick Symbol Bar",
+  "display_name": "Quick Symbol Bar",
   "version": "1.0.0",
-  "description": "채팅 입력창에 *, **, \", \"\" 단축 버튼을 추가합니다.",
+  "description": "Add quick symbol buttons to chat input",
   "author": "User",
   "main": "index.js",
-  "js": "index.js"
+  "js": "index.js",
+  "entry": "index.js"
 }
