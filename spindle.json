@@ -1,0 +1,8 @@
+{
+  "name": "Quick Symbol Bar",
+  "version": "1.0.0",
+  "description": "채팅 입력창에 *, **, \", \"\" 단축 버튼을 추가합니다.",
+  "author": "User",
+  "main": "index.js",
+  "js": "index.js"
+}
