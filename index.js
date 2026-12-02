@@ -1,82 +1,118 @@
 (function () {
-const BAR_ID = 'lumi-quick-symbol-bar';
+  const BAR_ID = 'lumi-quick-symbol-bar';
 
-function insertText(textarea, text, cursorOffset = 0) {
-textarea.focus();
-const start = textarea.selectionStart ?? textarea.value.length;
-const end = textarea.selectionEnd ?? textarea.value.length;
-const nextValue = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+  function getInputBox() {
+    return (
+      document.querySelector('textarea') ||
+      document.querySelector('[contenteditable="true"]')
+    );
+  }
 
-const nativeSetter = Object.getOwnPropertyDescriptor(
-window.HTMLTextAreaElement.prototype,
-'value'
-)?.set;
+  function insertText(el, text, cursorOffset = 0) {
+    if (!el) return;
+    el.focus();
 
-if (nativeSetter) {
-nativeSetter.call(textarea, nextValue);
-} else {
-textarea.value = nextValue;
-}
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      const nextValue = el.value.slice(0, start) + text + el.value.slice(end);
 
-textarea.dispatchEvent(new Event('input', { bubbles: true }));
-const newPos = start + text.length + cursorOffset;
-textarea.setSelectionRange(newPos, newPos);
-}
+      const nativeSetter = Object.getOwnPropertyDescriptor(
+        window.HTMLTextAreaElement.prototype,
+        'value'
+      )?.set;
 
-function createBar(textarea) {
-if (document.getElementById(BAR_ID)) return;
+      if (nativeSetter) {
+        nativeSetter.call(el, nextValue);
+      } else {
+        el.value = nextValue;
+      }
 
-const bar = document.createElement('div');
-bar.id = BAR_ID;
-Object.assign(bar.style, {
-display: 'flex',
-gap: '6px',
-padding: '4px 6px',
-marginBottom: '4px',
-zIndex: '9999'
-});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      const newPos = start + text.length + cursorOffset;
+      el.setSelectionRange(newPos, newPos);
+    } else {
+      document.execCommand('insertText', false, text);
+      if (cursorOffset < 0) {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          const pos = Math.max(0, range.startOffset + cursorOffset);
+          range.setStart(range.startContainer, pos);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+    }
+  }
 
-[
-{ label: '', text: '', offset: 0 },
-{ label: '', text: '', offset: -1 },
-{ label: '"', text: '"', offset: 0 },
-{ label: '""', text: '""', offset: -1 }
- ].forEach(({ label, text, offset }) => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.textContent = label;
-Object.assign(btn.style, {
-padding: '4px 12px',
-borderRadius: '8px',
-border: '1px solid rgba(255,255,255,0.18)',
-background: '#262335',
-color: '#f4f4f6',
-fontSize: '14px',
-fontWeight: '600'
-});
+  function mountBar() {
+    const inputEl = getInputBox();
+    const existing = document.getElementById(BAR_ID);
 
-btn.addEventListener('touchstart', (e) => {
-e.preventDefault();
-insertText(textarea, text, offset);
-}, { passive: false });
+    if (!inputEl) {
+      if (existing) existing.style.display = 'none';
+      return;
+    }
 
-btn.addEventListener('mousedown', (e) => {
-e.preventDefault();
-insertText(textarea, text, offset);
-});
+    if (existing) {
+      existing.style.display = 'flex';
+      return;
+    }
 
-bar.appendChild(btn);
-});
+    const bar = document.createElement('div');
+    bar.id = BAR_ID;
+    Object.assign(bar.style, {
+      position: 'fixed',
+      left: '12px',
+      bottom: '108px',
+      display: 'flex',
+      gap: '8px',
+      padding: '5px 8px',
+      borderRadius: '12px',
+      background: 'rgba(28, 25, 38, 0.95)',
+      border: '1px solid rgba(255, 255, 255, 0.15)',
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+      zIndex: '99999'
+    });
 
-if (textarea.parentElement) {
-textarea.parentElement.insertBefore(bar, textarea);
-}
-}
+    [
+      { label: '*', text: '*', offset: 0 },
+      { label: '**', text: '**', offset: -1 },
+      { label: '"', text: '"', offset: 0 },
+      { label: '""', text: '""', offset: -1 }
+    ].forEach(({ label, text, offset }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = label;
+      Object.assign(btn.style, {
+        minWidth: '38px',
+        height: '32px',
+        padding: '0 10px',
+        borderRadius: '8px',
+        border: '1px solid rgba(255, 255, 255, 0.15)',
+        background: '#2c283d',
+        color: '#ffffff',
+        fontSize: '15px',
+        fontWeight: '700',
+        lineHeight: '1'
+      });
 
-setInterval(() => {
-const textarea = document.querySelector('textarea');
-if (textarea && !document.getElementById(BAR_ID)) {
-createBar(textarea);
-}
-}, 800);
+      const handlePress = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        insertText(getInputBox(), text, offset);
+      };
+
+      btn.addEventListener('touchstart', handlePress, { passive: false });
+      btn.addEventListener('mousedown', handlePress);
+
+      bar.appendChild(btn);
+    });
+
+    document.body.appendChild(bar);
+  }
+
+  setInterval(mountBar, 600);
 })();
