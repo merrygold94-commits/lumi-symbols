@@ -47,6 +47,23 @@ export function setup(ctx) {
     }
   }
 
+  function findBottomToolbar(inputEl) {
+    let parent = inputEl?.parentElement;
+    for (let i = 0; i < 6 && parent; i++) {
+      const children = Array.from(parent.children);
+      const toolbarCandidate = children.find(
+        (child) =>
+          !child.contains(inputEl) &&
+          child.querySelectorAll('button').length >= 4 &&
+          child.offsetHeight > 0 &&
+          child.offsetHeight < 65
+      );
+      if (toolbarCandidate) return toolbarCandidate;
+      parent = parent.parentElement;
+    }
+    return null;
+  }
+
   function mountBar() {
     const inputEl = getInputBox();
     const existing = document.getElementById(BAR_ID);
@@ -56,47 +73,60 @@ export function setup(ctx) {
       return;
     }
 
+    const toolbar = findBottomToolbar(inputEl);
+
     if (existing) {
-      existing.style.display = 'flex';
+      existing.style.display = 'inline-flex';
+      if (toolbar && existing.parentElement !== toolbar) {
+        toolbar.appendChild(existing);
+      }
       return;
     }
 
     const bar = document.createElement('div');
     bar.id = BAR_ID;
-    Object.assign(bar.style, {
-      position: 'fixed',
-      left: '12px',
-      bottom: '108px',
-      display: 'flex',
-      gap: '8px',
-      padding: '5px 8px',
-      borderRadius: '12px',
-      background: 'rgba(28, 25, 38, 0.95)',
-      border: '1px solid rgba(255, 255, 255, 0.15)',
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
-      zIndex: '99999'
-    });
+
+    if (toolbar) {
+      Object.assign(bar.style, {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '4px',
+        marginLeft: 'auto',
+        paddingLeft: '6px',
+        flexShrink: '0'
+      });
+    } else {
+      Object.assign(bar.style, {
+        position: 'fixed',
+        right: '16px',
+        bottom: '64px',
+        display: 'inline-flex',
+        gap: '4px',
+        zIndex: '99999'
+      });
+    }
 
     [
-      { label: '*', text: '*', offset: 0 },
       { label: '**', text: '**', offset: -1 },
-      { label: '"', text: '"', offset: 0 },
       { label: '""', text: '""', offset: -1 }
     ].forEach(({ label, text, offset }) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = label;
       Object.assign(btn.style, {
-        minWidth: '38px',
-        height: '32px',
-        padding: '0 10px',
-        borderRadius: '8px',
-        border: '1px solid rgba(255, 255, 255, 0.15)',
-        background: '#2c283d',
-        color: '#ffffff',
-        fontSize: '15px',
+        minWidth: '30px',
+        height: '26px',
+        padding: '0 7px',
+        borderRadius: '6px',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
+        background: 'rgba(255, 255, 255, 0.08)',
+        color: '#e2e0ea',
+        fontSize: '13px',
         fontWeight: '700',
-        lineHeight: '1'
+        lineHeight: '1',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center'
       });
 
       const handlePress = (e) => {
@@ -111,7 +141,11 @@ export function setup(ctx) {
       bar.appendChild(btn);
     });
 
-    document.body.appendChild(bar);
+    if (toolbar) {
+      toolbar.appendChild(bar);
+    } else {
+      document.body.appendChild(bar);
+    }
   }
 
   const timer = setInterval(mountBar, 600);
